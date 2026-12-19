@@ -390,7 +390,7 @@ dialog[open]::backdrop { opacity: 1; }
 .site-header.is-hidden { transform: translateY(-130%); }
 .site-header .site-header__bar, .site-header.is-scrolled .site-header__bar {
   pointer-events: auto; box-sizing: border-box; max-width: 1240px; padding: 8px 10px 8px 30px; border-radius: 999px;
-  background: rgba(251, 248, 243, .95); backdrop-filter: blur(16px); box-shadow: 0 18px 44px -26px rgba(29, 14, 6, .55), 0 0 0 1px rgba(107, 58, 26, .07);
+  background: rgba(251, 248, 243, .95); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 44px -26px rgba(29, 14, 6, .55), 0 0 0 1px rgba(107, 58, 26, .07);
 }
 .site-header .site-header__logo, .site-header.is-scrolled .site-header__logo { height: 52px; }
 .site-nav { gap: 4px 30px; }
@@ -702,7 +702,7 @@ body .cta-band > .cta-band__inner { padding-top: clamp(100px, 11vw, 170px) !impo
   .doc--complaints { grid-column: 1 / -1; flex-wrap: wrap; gap: 26px; }
   .doc--complaints .doc__copy { flex-basis: 60%; }
   .art-count { order: 3; flex: 1 1 100%; }
-  .mailbar { grid-template-columns: 1fr; }
+  .mailbar { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
   .docs { gap: 14px; }
@@ -719,6 +719,17 @@ body .cta-band > .cta-band__inner { padding-top: clamp(100px, 11vw, 170px) !impo
   .mailbar { margin-bottom: 48px; padding-bottom: 48px; }
   .mailbar .btn { padding-left: 20px; gap: 12px; min-height: 50px; }
   .mailbar__input { padding-left: 18px; font-size: 16px; }
+}
+/* iOS zooms in on form text under 16px */
+.complaints__select { font-size: 16px; }
+/* Our own pressed states replace the browser's blue tap flash */
+html { -webkit-tap-highlight-color: transparent; }
+.notice-dialog__bar { display: flex; margin-top: 8px; }
+.notice-dialog__bar .notice-dialog__ok { margin: 0; }
+@media (max-width: 760px) {
+  /* keep the button in view while the notice text scrolls behind it */
+  .notice-dialog__bar { position: sticky; bottom: 0; margin: 0 -24px -28px; padding: 34px 24px 20px; background: linear-gradient(transparent, var(--c-ivory) 28px); }
+  .notice-dialog__bar .notice-dialog__ok { flex: 1; justify-content: center; }
 }
 @media (max-width: 420px) {
   .mailbar .btn::after { display: none; }
