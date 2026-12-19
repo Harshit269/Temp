@@ -60,7 +60,6 @@ Do not simply switch the check off.
 | `assets/css/style.css`, `assets/js/main.js` | The original site's files, unchanged |
 | `assets/css/studio.css`, `assets/js/studio.js` | The redesign: styling and motion |
 | `assets/js/site-config.js`, `assets/js/forms.js` | Connections, and how the forms behave |
-| `_original/`, `_version-1/` | Reference copies. Do not upload these |
 
 GSAP 3.15.1 and Lenis 1.3.30 load from jsDelivr, pinned with integrity hashes. Fonts load from Google Fonts. If your policy forbids outside files, host copies yourself.
 
