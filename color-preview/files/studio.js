@@ -69,7 +69,7 @@
       g.clearRect(0, 0, w, h);
       g.lineWidth = 1;
       g.globalCompositeOperation = 'lighter';
-      var steps = w < 700 ? 44 : 72, end = drawn * 1.3, t = clock;
+      var small = w < 700 && mode !== 'mini', steps = small ? 32 : 72, lines = small ? Math.ceil(c.lines * .6) : c.lines, end = drawn * 1.3, t = clock;
       // on phones the strands run behind small text, so keep them fainter there
       var soft = w < 700 && mode !== 'paths' && mode !== 'mini' ? .5 : 1;
       for (var k = 0; k < 3; k++) {
@@ -83,9 +83,9 @@
         for (a = last; a >= 0; a--) g.lineTo(a / steps * w, level(a / steps, k, .5, wt, t));
         g.fill();
         g.strokeStyle = grads[k];
-        for (var j = 0; j < c.lines; j++) {
-          var q = j / (c.lines - 1) - .5;
-          g.globalAlpha = Math.min(1, soft * c.alpha * (.35 + 1.3 * Math.abs(q)) * (.16 + .84 * wt));
+        for (var j = 0; j < lines; j++) {
+          var q = j / (lines - 1) - .5;
+          g.globalAlpha = Math.min(1, (small ? 1.25 : 1) * soft * c.alpha * (.35 + 1.3 * Math.abs(q)) * (.16 + .84 * wt));
           g.beginPath();
           for (var i = 0; i <= steps; i++) {
             var u = i / steps;
@@ -195,14 +195,15 @@
     var first = lane.querySelector('ul'), button = lane.parentNode.querySelector('.sectors__pause');
     for (var i = 0; i < 2; i++) { var copy = first.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); lane.append(copy); }
     var lists = $$('ul', lane), DRIFT = 55, RUSH = 1500; // pixels per second
-    var x = 0, speed = 0, last = 0, raf = 0, seen = false, held = false, paused = false;
+    var x = 0, speed = 0, last = 0, raf = 0, seen = false, held = false, paused = false, span = first.offsetWidth + 14;
+    new ResizeObserver(function () { span = first.offsetWidth + 14; }).observe(first); // reading it every frame is slow
     function frame(now) {
       raf = 0;
       if (!seen) return;
       var dt = Math.min((now - last) / 1000, .05); last = now;
       var want = paused || held ? 0 : DRIFT + RUSH * hurry(now);
       speed += (want - speed) * (1 - Math.exp(-dt * 7));
-      x = (x + speed * dt) % (first.offsetWidth + 14);
+      x = (x + speed * dt) % span;
       lists.forEach(function (ul) { ul.style.transform = 'translate3d(' + -x + 'px,0,0)'; });
       raf = requestAnimationFrame(frame);
     }
@@ -295,8 +296,10 @@
     var cards = $$('.fcard'), holder = document.querySelector('.hero__cards');
     if (cards.length) {
       gsap.from(cards, { opacity: 0, y: 130, rotationX: 16, duration: 1.7, stagger: .16, delay: .45 });
-      gsap.from('.fcard .mix b', { scaleY: 0, duration: 1, stagger: .045, delay: 1.1, clearProps: 'transform' });
-      gsap.from('.dots i', { scale: 0, duration: .8, stagger: .035, delay: 1.25, ease: 'back.out(2)' });
+      if (matchMedia('(min-width: 761px)').matches) {
+        gsap.from('.fcard .mix b', { scaleY: 0, duration: 1, stagger: .045, delay: 1.1, clearProps: 'transform' });
+        gsap.from('.dots i', { scale: 0, duration: .8, stagger: .035, delay: 1.25, ease: 'back.out(2)' });
+      }
       if (matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
         cards.forEach(function (card, i) {
           var depth = i ? 1.7 : 1, go = function (p) { return gsap.quickTo(card, p, { duration: 1.1, ease: 'power3.out' }); };
@@ -399,6 +402,32 @@
     });
   }
 
+  /* ---------- Warm-up ----------
+     The first time a browser meets an effect (a tilted card, a faded edge, a shrinking panel) its graphics card
+     stops for up to a tenth of a second to prepare it. Left alone, all of those stops land in the first second of
+     scrolling. So a tiny, practically invisible sample of each effect is drawn here while the page is still loading. */
+  function warmUp() {
+    var box = document.createElement('div');
+    box.className = 'warm';
+    box.setAttribute('aria-hidden', 'true');
+    var art = '<p>R</p><b>R</b><canvas width="300" height="300"></canvas>';
+    box.innerHTML = '<div class="warm__flat"></div><div class="warm__panel">R' + art + '</div><div class="warm__fade"><b>R</b></div><div class="warm__ghost">' + art + '</div><div class="warm__cut"><b>R</b></div><div class="warm__one">R</div><div class="warm__one warm__one--large">R</div><div class="warm__one warm__one--shift">R</div><div class="warm__bar"></div>';
+    $$('canvas', box).forEach(function (cv) {
+      var g = cv.getContext('2d');
+      if (!g) return;
+      var q = g.createLinearGradient(0, 0, 300, 0);
+      [0, .3, .72, 1].forEach(function (at, i) { q.addColorStop(at, 'rgba(217,165,96,' + (.5 + i * .1) + ')'); });
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.fillStyle = g.strokeStyle = q;
+      g.beginPath(); g.moveTo(10, 10); g.lineTo(290, 30); g.lineTo(280, 200); g.lineTo(20, 180); g.fill();
+      g.beginPath(); g.moveTo(10, 220); g.lineTo(150, 260); g.lineTo(290, 230); g.stroke();
+    });
+    document.body.append(box);
+    return new Promise(function (done) {
+      var n = 0;
+      (function next() { if (++n > 4) { box.remove(); done(); } else requestAnimationFrame(next); })();
+    });
+  }
+
   // Split lines only once the real fonts are in, but never wait long
-  Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1200); })]).then(start);
+  Promise.race([Promise.all([document.fonts.ready, warmUp()]), new Promise(function (r) { setTimeout(r, 1200); })]).then(start);
 })();

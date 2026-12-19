@@ -390,7 +390,7 @@ dialog[open]::backdrop { opacity: 1; }
 .site-header.is-hidden { transform: translateY(-130%); }
 .site-header .site-header__bar, .site-header.is-scrolled .site-header__bar {
   pointer-events: auto; box-sizing: border-box; max-width: 1240px; padding: 8px 10px 8px 30px; border-radius: 999px;
-  background: rgb(var(--k-fbf8f3) / .95); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 44px -26px rgb(var(--k-1d0e06) / .55), 0 0 0 1px rgb(var(--k-6b3a1a) / .07);
+  background: rgb(var(--k-fbf8f3) / .95); box-shadow: 0 18px 44px -26px rgb(var(--k-1d0e06) / .55), 0 0 0 1px rgb(var(--k-6b3a1a) / .07);
 }
 .site-header .site-header__logo, .site-header.is-scrolled .site-header__logo { height: 52px; }
 .site-nav { gap: 4px 30px; }
@@ -735,3 +735,20 @@ html { -webkit-tap-highlight-color: transparent; }
   .mailbar .btn::after { display: none; }
   .mailbar .btn { padding: 0 20px; }
 }
+
+/* Samples of the moving effects, drawn once while the page loads (see "Warm-up" in studio.js) */
+.warm { position: fixed; z-index: 999; top: 0; left: 0; width: 60px; height: 60px; overflow: hidden; opacity: .01; pointer-events: none; }
+.warm > * { position: absolute; inset: 3px; }
+.warm :is(p, b, canvas) { position: absolute; inset: 2px; margin: 0; font: 500 20px/1 var(--font-display); }
+.warm :is(p, b, canvas) { will-change: transform; }
+.warm__one { opacity: .5; transform: scale(.93); will-change: transform, opacity; }
+.warm__one--large { width: 120vw; height: 120vh; }
+.warm__one--shift { width: 260px; height: 90px; transform: translate3d(0, 2.4px, 0); }
+.warm__bar { inset: -56px auto auto -100px !important; width: 300px; height: 84px; border-radius: 999px; background: var(--c-ivory); box-shadow: 0 18px 44px -26px rgb(var(--k-1d0e06) / .55), 0 0 0 1px rgb(var(--k-6b3a1a) / .07); transform: translate3d(0, -2.4px, 0); will-change: transform; }
+.warm canvas { width: 40px; height: 40px; }
+.warm b { width: 120vw; height: 120vh; } /* large layers are handled differently from small ones, so one of each */
+.warm__flat { background: var(--c-night); transform: scale(.93); will-change: transform; }
+.warm__panel { overflow: clip; border-radius: 18px; background: var(--c-night); color: var(--c-cream); transform: scale(.93); will-change: transform; }
+.warm__fade { mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.warm__ghost { opacity: .5; transform: rotate(2.4deg); will-change: transform, opacity; }
+.warm__cut { overflow: clip; border-radius: 18px; transform: rotate(2.4deg); opacity: .5; }
