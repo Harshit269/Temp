@@ -20,7 +20,7 @@ body { overflow-x: clip; line-height: 1.5; -webkit-font-smoothing: antialiased; 
 /* Headline masks made by SplitText: room for descenders */
 .ln-mask { padding: .08em .04em .16em; margin: -.08em -.04em -.16em; }
 /* Hidden only until studio.js takes over; shows itself after 2.5s if scripts never arrive */
-.js:not(.is-live) :is(.hero__title, .hero__foot, .page-hero > .wrap) { visibility: hidden; animation: safety 0s 2.5s forwards; }
+.js:not(.is-live) :is(.hero__title, .hero__foot, .hero__cards, .page-hero > .wrap) { visibility: hidden; animation: safety 0s 2.5s forwards; }
 @keyframes safety { to { visibility: visible; } }
 
 @view-transition { navigation: auto; }
@@ -362,7 +362,7 @@ dialog[open]::backdrop { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .js:not(.is-live) :is(.hero__title, .hero__foot, .page-hero > .wrap) { visibility: visible; }
+  .js:not(.is-live) :is(.hero__title, .hero__foot, .hero__cards, .page-hero > .wrap) { visibility: visible; }
 }
 @media print {
   .ribbons, .read-progress { display: none; }
@@ -745,10 +745,15 @@ html { -webkit-tap-highlight-color: transparent; }
 .warm__one--large { width: 120vw; height: 120vh; }
 .warm__one--shift { width: 260px; height: 90px; transform: translate3d(0, 2.4px, 0); }
 .warm__bar { inset: -56px auto auto -100px !important; width: 300px; height: 84px; border-radius: 999px; background: var(--c-ivory); box-shadow: 0 18px 44px -26px rgba(29, 14, 6, .55), 0 0 0 1px rgba(107, 58, 26, .07); transform: translate3d(0, -2.4px, 0); will-change: transform; }
+.warm__card { inset: -170px auto auto -100px !important; width: 288px; height: 200px; border-radius: 24px; background: var(--c-ivory); box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .75); rotate: 2.4deg; opacity: .5; will-change: transform, opacity; }
+.warm__card--dark { background: rgba(66, 32, 14, .94); border: 1px solid rgba(217, 185, 140, .34); box-shadow: 0 44px 70px -34px rgba(0, 0, 0, .8); rotate: -3.2deg; }
+@media (max-width: 760px) { .warm__card { display: none; } } /* no card shadows on phones */
 .warm canvas { width: 40px; height: 40px; }
 .warm b { width: 120vw; height: 120vh; } /* large layers are handled differently from small ones, so one of each */
 .warm__flat { background: var(--c-night); transform: scale(.93); will-change: transform; }
 .warm__panel { overflow: clip; border-radius: 18px; background: var(--c-night); color: var(--c-cream); transform: scale(.93); will-change: transform; }
+.warm__panel i { position: absolute; inset: 2px; opacity: .5; will-change: transform, opacity; }
+.warm__panel .warm__wide { width: 120vw; height: 120vh; }
 .warm__fade { mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .warm__ghost { opacity: .5; transform: rotate(2.4deg); will-change: transform, opacity; }
 .warm__cut { overflow: clip; border-radius: 18px; transform: rotate(2.4deg); opacity: .5; }
