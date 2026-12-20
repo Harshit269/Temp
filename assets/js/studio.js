@@ -15,18 +15,6 @@
     rush.at = now; rush.y = scrollY;
   }, { passive: true });
 
-  /* ---------- Opening: nothing moves until the page is fully prepared, so the first frames are never cut short ---------- */
-  var opened = still, opening = [];
-  var hold = function (e) { if (e.cancelable) e.preventDefault(); }; // a scroll made while the browser is busy would land as one big jump
-  if (!still) ['wheel', 'touchmove'].forEach(function (n) { addEventListener(n, hold, { passive: false }); });
-  function open() {
-    opened = true;
-    ['wheel', 'touchmove'].forEach(function (n) { removeEventListener(n, hold, { passive: false }); });
-    root.classList.add('is-live');
-    opening.forEach(function (t) { t.play(); });
-  }
-  function frames(n, then) { if (n) requestAnimationFrame(function () { frames(n - 1, then); }); else then(); }
-
   /* ---------- The three strands ---------- */
   var TONES = ['217,165,96', '243,222,188', '176,108,56'];
   var MODES = {
@@ -81,7 +69,7 @@
       g.clearRect(0, 0, w, h);
       g.lineWidth = 1;
       g.globalCompositeOperation = 'lighter';
-      var small = w < 700 && mode !== 'mini', steps = small ? 32 : 72, lines = small ? Math.ceil(c.lines * .6) : c.lines, end = drawn * 1.3, t = clock;
+      var steps = w < 700 ? 44 : 72, end = drawn * 1.3, t = clock;
       // on phones the strands run behind small text, so keep them fainter there
       var soft = w < 700 && mode !== 'paths' && mode !== 'mini' ? .5 : 1;
       for (var k = 0; k < 3; k++) {
@@ -95,9 +83,9 @@
         for (a = last; a >= 0; a--) g.lineTo(a / steps * w, level(a / steps, k, .5, wt, t));
         g.fill();
         g.strokeStyle = grads[k];
-        for (var j = 0; j < lines; j++) {
-          var q = j / (lines - 1) - .5;
-          g.globalAlpha = Math.min(1, (small ? 1.25 : 1) * soft * c.alpha * (.35 + 1.3 * Math.abs(q)) * (.16 + .84 * wt));
+        for (var j = 0; j < c.lines; j++) {
+          var q = j / (c.lines - 1) - .5;
+          g.globalAlpha = Math.min(1, soft * c.alpha * (.35 + 1.3 * Math.abs(q)) * (.16 + .84 * wt));
           g.beginPath();
           for (var i = 0; i <= steps; i++) {
             var u = i / steps;
@@ -122,7 +110,6 @@
       if (!seen) return;
       var dt = Math.min((now - last) / 1000, .05);
       last = now;
-      if (!opened) { raf = requestAnimationFrame(frame); return; }
       pace += (hurry(now) - pace) * (1 - Math.exp(-dt * 6));
       clock += dt * (1 + pace * 9); // the strands stream faster while scrolling
       var e = 1 - Math.exp(-dt * 3.2);
@@ -207,15 +194,14 @@
     var first = lane.querySelector('ul'), button = lane.parentNode.querySelector('.sectors__pause');
     for (var i = 0; i < 2; i++) { var copy = first.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); lane.append(copy); }
     var lists = $$('ul', lane), DRIFT = 55, RUSH = 1500; // pixels per second
-    var x = 0, speed = 0, last = 0, raf = 0, seen = false, held = false, paused = false, span = first.offsetWidth + 14;
-    new ResizeObserver(function () { span = first.offsetWidth + 14; }).observe(first); // reading it every frame is slow
+    var x = 0, speed = 0, last = 0, raf = 0, seen = false, held = false, paused = false;
     function frame(now) {
       raf = 0;
       if (!seen) return;
       var dt = Math.min((now - last) / 1000, .05); last = now;
       var want = paused || held ? 0 : DRIFT + RUSH * hurry(now);
       speed += (want - speed) * (1 - Math.exp(-dt * 7));
-      x = (x + speed * dt) % span;
+      x = (x + speed * dt) % (first.offsetWidth + 14);
       lists.forEach(function (ul) { ul.style.transform = 'translate3d(' + -x + 'px,0,0)'; });
       raf = requestAnimationFrame(frame);
     }
@@ -236,12 +222,10 @@
 
   if (still || !(window.gsap && window.ScrollTrigger && window.SplitText)) {
     if (pathStage) pathStage.target = [1, 1, 1];
-    open();
+    root.classList.add('is-live');
     return;
   }
   gsap.registerPlugin(ScrollTrigger, SplitText);
-  // Everything is measured once before the opening; measure again after loading only if the page changed height
-  ScrollTrigger.config({ autoRefreshEvents: 'visibilitychange,DOMContentLoaded,resize' });
   gsap.defaults({ ease: 'expo.out', duration: 1.2 });
 
   /* ---------- Smooth scrolling ---------- */
@@ -264,21 +248,18 @@
   function lines(el, vars) {
     return SplitText.create(el, {
       type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
-      onSplit: function (s) {
-        var t = gsap.from(s.lines, Object.assign({ yPercent: 125, duration: 1.35, stagger: .09 }, vars));
-        return vars.scrollTrigger ? t : intro(t);
-      }
+      onSplit: function (s) { return gsap.from(s.lines, Object.assign({ yPercent: 125, duration: 1.35, stagger: .09 }, vars)); }
     });
   }
 
   // Entrances fade with opacity only (never autoAlpha), so buttons can be clicked while they arrive
-  function intro(tween) { opening.push(tween); return opened ? tween : tween.pause(); }
   function start() {
     /* Opening: the headline rises line by line while the strands draw across */
     var big = document.querySelector('.hero__title, .page-hero__title, .article-hero__title');
     if (big) lines(big, { delay: .12 });
     var rest = $$('.hero__foot > *').concat($$('.page-hero > .wrap > *, .page-hero__text > *, .page-hero__subscribe').filter(function (el) { return !el.contains(big); }));
-    if (rest.length) intro(gsap.from(rest, { opacity: 0, y: 22, stagger: .08, delay: .5, clearProps: 'all' }));
+    if (rest.length) gsap.from(rest, { opacity: 0, y: 22, stagger: .08, delay: .5, clearProps: 'all' });
+    root.classList.add('is-live');
 
     /* Section headings: the same line-by-line rise */
     $$('main .title').forEach(function (el) {
@@ -312,11 +293,9 @@
     /* Hero cards: rise in, then lean gently towards the pointer */
     var cards = $$('.fcard'), holder = document.querySelector('.hero__cards');
     if (cards.length) {
-      intro(gsap.from(cards, { opacity: 0, y: 130, rotationX: 16, duration: 1.7, stagger: .16, delay: .45 }));
-      if (matchMedia('(min-width: 761px)').matches) {
-        intro(gsap.from('.fcard .mix b', { scaleY: 0, duration: 1, stagger: .045, delay: 1.1, clearProps: 'transform' }));
-        intro(gsap.from('.dots i', { scale: 0, duration: .8, stagger: .035, delay: 1.25, ease: 'back.out(2)' }));
-      }
+      gsap.from(cards, { opacity: 0, y: 130, rotationX: 16, duration: 1.7, stagger: .16, delay: .45 });
+      gsap.from('.fcard .mix b', { scaleY: 0, duration: 1, stagger: .045, delay: 1.1, clearProps: 'transform' });
+      gsap.from('.dots i', { scale: 0, duration: .8, stagger: .035, delay: 1.25, ease: 'back.out(2)' });
       if (matchMedia('(hover: hover) and (min-width: 1101px)').matches) {
         cards.forEach(function (card, i) {
           var depth = i ? 1.7 : 1, go = function (p) { return gsap.quickTo(card, p, { duration: 1.1, ease: 'power3.out' }); };
@@ -419,48 +398,6 @@
     });
   }
 
-  /* ---------- Warm-up ----------
-     The first time a browser meets an effect (a tilted card, a faded edge, a shrinking panel) its graphics card
-     stops for up to a tenth of a second to prepare it. Left alone, all of those stops land in the first second of
-     scrolling. So a tiny, practically invisible sample of each effect is drawn here while the page is still loading. */
-  function warmUp() {
-    var box = document.createElement('div');
-    box.className = 'warm';
-    box.setAttribute('aria-hidden', 'true');
-    var art = '<p>R</p><b>R</b><canvas width="300" height="300"></canvas>';
-    var photo = '<img alt="" src="data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAADQCQCdASpAAFAAPzmYwVs0s78/pNVaW/AnCWwBPAJrkg886LupuOPtgKQm9QCctE/RfuaLqUzLsDM8Nu1O/6FdnAU+GKbtaHDUwU4TCHpA9bEX5pBkpAAA/u7kIIGLBGOSM33/IJeWj7H65wIuOxYyEaK1+E0AWImkVKoEpMJcIc68rsmn6Bp+vDRbyPglYVfT9yuylGxJWI/WowixBpgMjv5xpGyrpuS2XhdZn4Au6IcF+KlV/v/wOrFYO8NC914duNf/4xcN1YvRiidMp/bhKj0cEFSGJu0yzrQs3bue6wXK9pEq0luhuc/iWrF6PpLDthwula7v3ZBy7/nTmi8rKK1S9RHhX4+oIWX3zq1ZOojwr8m8OZqMJDPi00MwHVAAAA==">', logo = '<img class="warm__logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAVElEQVR4nO2W0QmAMBTE4tEpHMVp/HcpR3UBEQThwCYLNLzcR5djW2mS6usogAkYD/s4P97b7gjvCGWiACYoEwUwQZkogAlmTzDe/uF+d4EowOwJLjR3AmPPqZaiAAAAAElFTkSuQmCC">';
-    box.innerHTML = '<div class="warm__flat"></div><div class="warm__panel">R' + art + '<i>R</i><i class="warm__wide">R</i></div><div class="warm__fade"><b>R</b></div><div class="warm__ghost">' + art + '</div><div class="warm__cut"><b>R</b></div><div class="warm__one">R</div><div class="warm__one warm__one--large">R</div><div class="warm__one warm__one--shift">R</div><div class="warm__bar"></div><div class="warm__card"></div><div class="warm__card warm__card--dark"></div>'
-      + '<div class="warm__pic">' + photo + '</div><div class="warm__pic warm__pic--tilt">' + photo + '</div><div class="warm__pic warm__pic--clip">' + photo + '</div><div class="warm__shot">' + photo + '</div><div class="warm__shot warm__shot--part">' + photo + '</div>' + logo
-      + '<div class="warm__round"><div class="warm__fade warm__fade--down">' + art + '</div></div>';
-    $$('canvas', box).forEach(function (cv) {
-      var g = cv.getContext('2d');
-      if (!g) return;
-      var q = g.createLinearGradient(0, 0, 300, 0);
-      [0, .3, .72, 1].forEach(function (at, i) { q.addColorStop(at, 'rgba(217,165,96,' + (.5 + i * .1) + ')'); });
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.fillStyle = g.strokeStyle = q;
-      g.beginPath(); g.moveTo(10, 10); g.lineTo(290, 30); g.lineTo(280, 200); g.lineTo(20, 180); g.fill();
-      // the real strands twist over themselves and have a soft leading edge
-      g.beginPath();
-      for (var i = 0; i <= 72; i++) g.lineTo(i * 4, 150 + 60 * Math.sin(i / 9));
-      for (i = 72; i >= 0; i--) g.lineTo(i * 4, 150 - 60 * Math.sin(i / 9));
-      g.fill();
-      g.beginPath(); g.moveTo(10, 220); g.lineTo(150, 260); g.lineTo(290, 230); g.stroke();
-      var edge = g.createLinearGradient(60, 0, 300, 0);
-      edge.addColorStop(0, '#000'); edge.addColorStop(1, 'rgba(0,0,0,0)');
-      g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.fillStyle = edge; g.fillRect(0, 0, 300, 300);
-    });
-    document.body.append(box);
-    return new Promise(function (done) {
-      var n = 0;
-      (function next() { if (++n > 4) { box.remove(); done(); } else requestAnimationFrame(next); })();
-    });
-  }
-
   // Split lines only once the real fonts are in, but never wait long
-  Promise.race([Promise.all([document.fonts.ready, warmUp()]), new Promise(function (r) { setTimeout(r, 1200); })]).then(function () {
-    try { start(); ScrollTrigger.refresh(); } catch (e) { open(); throw e; } // never leave the page waiting
-    var tall = root.scrollHeight, check = function () { if (root.scrollHeight !== tall) ScrollTrigger.refresh(); };
-    if (document.readyState !== 'complete') addEventListener('load', check);
-    frames(3, open);
-  });
+  Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1200); })]).then(start);
 })();
