@@ -541,7 +541,7 @@ body .cta-band > .cta-band__inner { padding-top: clamp(100px, 11vw, 170px) !impo
   .site-header { padding: calc(var(--inset) + 8px) calc(var(--inset) + 8px) 0; }
   .site-header .site-header__logo, .site-header.is-scrolled .site-header__logo { height: 44px; }
   .hero__cards { min-height: 0; display: grid; gap: 14px; perspective: none; }
-  .fcard { position: static; rotate: none; width: 100% !important; }
+  .fcard { position: static; rotate: none; width: 100% !important; box-shadow: none !important; } /* black on near-black here: hardly visible, but slow to draw */
   .fcard--list { padding: 20px 8px 10px; }
   .hero > .hero__inner { padding-top: calc(var(--header-h) + 64px) !important; padding-bottom: 22px !important; }
   .paths__stage { height: 42svh; }
@@ -752,3 +752,13 @@ html { -webkit-tap-highlight-color: transparent; }
 .warm__fade { mask: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
 .warm__ghost { opacity: .5; transform: rotate(2.4deg); will-change: transform, opacity; }
 .warm__cut { overflow: clip; border-radius: 18px; transform: rotate(2.4deg); opacity: .5; }
+.warm img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.warm__pic { overflow: hidden; border-radius: 18px; background: var(--c-linen); }
+.warm__pic--tilt { transform: translate3d(3.3px, 0, 0) rotate(2.6deg); }
+.warm__pic--clip img { clip-path: inset(30% 0 0 0); transform: scale(1.22); }
+.warm .warm__logo { filter: brightness(0) invert(1); }
+.warm__shot, .warm__shot--part img { will-change: transform; }
+.warm__shot--part { padding: 3.3px; will-change: auto; }
+.warm__shot--part img { clip-path: inset(20.3% 0 0 0); transform: scale(1.13); }
+.warm__round { width: 120vw; height: 120vh; overflow: clip; border-radius: 18px; }
+.warm__fade--down { position: absolute; inset: 0; background: var(--c-night); mask: linear-gradient(#000 82%, transparent); }

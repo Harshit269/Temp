@@ -410,7 +410,10 @@
     box.className = 'warm';
     box.setAttribute('aria-hidden', 'true');
     var art = '<p>R</p><b>R</b><canvas width="300" height="300"></canvas>';
-    box.innerHTML = '<div class="warm__flat"></div><div class="warm__panel">R' + art + '</div><div class="warm__fade"><b>R</b></div><div class="warm__ghost">' + art + '</div><div class="warm__cut"><b>R</b></div><div class="warm__one">R</div><div class="warm__one warm__one--large">R</div><div class="warm__one warm__one--shift">R</div><div class="warm__bar"></div>';
+    var photo = '<img alt="" src="data:image/webp;base64,UklGRi4BAABXRUJQVlA4ICIBAADQCQCdASpAAFAAPzmYwVs0s78/pNVaW/AnCWwBPAJrkg886LupuOPtgKQm9QCctE/RfuaLqUzLsDM8Nu1O/6FdnAU+GKbtaHDUwU4TCHpA9bEX5pBkpAAA/u7kIIGLBGOSM33/IJeWj7H65wIuOxYyEaK1+E0AWImkVKoEpMJcIc68rsmn6Bp+vDRbyPglYVfT9yuylGxJWI/WowixBpgMjv5xpGyrpuS2XhdZn4Au6IcF+KlV/v/wOrFYO8NC914duNf/4xcN1YvRiidMp/bhKj0cEFSGJu0yzrQs3bue6wXK9pEq0luhuc/iWrF6PpLDthwula7v3ZBy7/nTmi8rKK1S9RHhX4+oIWX3zq1ZOojwr8m8OZqMJDPi00MwHVAAAA==">', logo = '<img class="warm__logo" alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAVElEQVR4nO2W0QmAMBTE4tEpHMVp/HcpR3UBEQThwCYLNLzcR5djW2mS6usogAkYD/s4P97b7gjvCGWiACYoEwUwQZkogAlmTzDe/uF+d4EowOwJLjR3AmPPqZaiAAAAAElFTkSuQmCC">';
+    box.innerHTML = '<div class="warm__flat"></div><div class="warm__panel">R' + art + '</div><div class="warm__fade"><b>R</b></div><div class="warm__ghost">' + art + '</div><div class="warm__cut"><b>R</b></div><div class="warm__one">R</div><div class="warm__one warm__one--large">R</div><div class="warm__one warm__one--shift">R</div><div class="warm__bar"></div>'
+      + '<div class="warm__pic">' + photo + '</div><div class="warm__pic warm__pic--tilt">' + photo + '</div><div class="warm__pic warm__pic--clip">' + photo + '</div><div class="warm__shot">' + photo + '</div><div class="warm__shot warm__shot--part">' + photo + '</div>' + logo
+      + '<div class="warm__round"><div class="warm__fade warm__fade--down">' + art + '</div></div>';
     $$('canvas', box).forEach(function (cv) {
       var g = cv.getContext('2d');
       if (!g) return;
